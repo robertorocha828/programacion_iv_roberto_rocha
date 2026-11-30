@@ -1,6 +1,7 @@
 // MainActivity.kt
 package com.ute.componentes
 
+
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -13,12 +14,17 @@ class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme {
                 // ◀ CAMBIA AQUÍ para probar cada paso:
+                //EjercicioBasicoTextField()
+                //EjercicioTrapecio()
+                //EjercicioDescuento()
+                //EjercicioBasicoTextFieldConteo()
+                EjercicioBasicoTextFieldConteoConBoton()
                 // Paso01_TextFieldScreen()
                 // Paso02_CardScreen()
                 // Paso03_LazyColumnScreen()
                 // Paso04_ScaffoldScreen()
                 // Paso05_NavBarScreen()
-                Paso06_DialogosScreen()   // ← paso activo
+                //Paso06_DialogosScreen()   // ← paso activo
             }
         }
     }
