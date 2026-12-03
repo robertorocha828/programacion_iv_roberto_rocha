@@ -22,8 +22,11 @@ import androidx.navigation.compose.*
 import com.ute.catalogo.model.Producto
 import com.ute.catalogo.viewmodel.ProductosViewModelRochaPaso2
 import com.ute.catalogo.viewmodel.UiState
+
+// ── Pantallas internas del Paso 3 ────────────────────────────────────────────
+
 @Composable
-fun ListaProductosContent_Preview(
+fun ListaProductosContent(
     uiState:      UiState<List<Producto>>,
     busqueda:     String,
     onBusqueda:   (String) -> Unit,
@@ -78,6 +81,7 @@ fun ListaProductosContent_Preview(
         }
     }
 }
+
 
 @Preview(showBackground = true)
 @Composable

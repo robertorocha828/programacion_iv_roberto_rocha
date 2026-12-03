@@ -1,5 +1,6 @@
 package com.ute.catalogo.ui
 
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -21,7 +22,6 @@ import androidx.navigation.compose.*
 import com.ute.catalogo.model.Producto
 import com.ute.catalogo.viewmodel.ProductosViewModelRochaPaso2
 import com.ute.catalogo.viewmodel.UiState
-
 // ── Definición de rutas ──────────────────────────────────────────────────────
 sealed class Ruta(val path: String) {
     object Lista   : Ruta("productos")
@@ -30,6 +30,7 @@ sealed class Ruta(val path: String) {
         fun conId(id: Int) = "productos/$id"
     }
     object Perfil  : Ruta("perfil")
+    object Categoria  : Ruta("categoria")
 }
 
 // Modelo del ítem de NavigationBar — separar datos de presentación
@@ -54,6 +55,7 @@ fun Paso03_NavigationRochaScreen() {
     val itemsNav = listOf(
         ItemNav(Ruta.Lista,  "Productos", Icons.Filled.Inventory,    Icons.Outlined.Inventory),
         ItemNav(Ruta.Perfil, "Perfil",    Icons.Filled.AccountCircle, Icons.Outlined.AccountCircle),
+        ItemNav(Ruta.Categoria, "Categoria",    Icons.Filled.AllInbox, Icons.Outlined.AllInbox),
     )
 
     // Solo mostramos la NavigationBar en pantallas de nivel raíz
@@ -68,6 +70,7 @@ fun Paso03_NavigationRochaScreen() {
                         when (rutaActual) {
                             Ruta.Lista.path   -> "Catálogo"
                             Ruta.Perfil.path  -> "Perfil"
+                            Ruta.Categoria.path  -> "Categoria"
                             else              -> "Detalle"
                         },
                         fontWeight = FontWeight.Bold
@@ -126,7 +129,7 @@ fun Paso03_NavigationRochaScreen() {
             composable(Ruta.Lista.path) {
                 // El ViewModel se comparte si se instancia con viewModel()
                 // desde el mismo scope — aquí lo pasamos como parámetro
-                val vm: ProductosViewModelRochaPaso2 = viewModel()
+                val vm: ProductosViewModelRochaPaso2  = viewModel()
                 val uiState  by vm.uiState.collectAsStateWithLifecycle()
                 val busqueda by vm.busqueda.collectAsStateWithLifecycle()
 
@@ -156,10 +159,12 @@ fun Paso03_NavigationRochaScreen() {
                     onVolver   = { navController.popBackStack() }
                 )
             }
-
             // ── Ruta: perfil ───────────────────────────────────────────────
             composable(Ruta.Perfil.path) {
-                PantallaPerfilSimpleRocha()
+                PantallaPerfilSimple()
+            }
+            composable(Ruta.Categoria.path) {
+                PantallaCategoria()
             }
         }
     }

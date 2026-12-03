@@ -17,11 +17,11 @@ fun PantallaCategoria() {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Icon(Icons.Default.AccountCircle, null, Modifier.size(80.dp),
+            Icon(Icons.Default.AllInbox, null, Modifier.size(80.dp),
                 tint = MaterialTheme.colorScheme.primary)
-            Text("Mi Perfil", style = MaterialTheme.typography.titleLarge,
+            Text("Categorias", style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold)
-            Text("Proximamanete estara la pantalla de categorias", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Próximamente estará la lista de Categorías", color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
