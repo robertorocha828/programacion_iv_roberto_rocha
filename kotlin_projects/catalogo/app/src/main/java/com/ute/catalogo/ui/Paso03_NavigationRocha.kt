@@ -161,7 +161,7 @@ fun Paso03_NavigationRochaScreen() {
             }
             // ── Ruta: perfil ───────────────────────────────────────────────
             composable(Ruta.Perfil.path) {
-                PantallaPerfilSimple()
+                PantallaPerfilSimpleRocha()
             }
             composable(Ruta.Categoria.path) {
                 PantallaCategoria()

@@ -423,8 +423,3 @@ private fun DialogNuevoContacto(
     }
 }
 
-@Preview(showBackground = true)
-@Composable
-fun Paso06_Preview() {
-    MaterialTheme { Paso06_DialogosScreen() }
-}

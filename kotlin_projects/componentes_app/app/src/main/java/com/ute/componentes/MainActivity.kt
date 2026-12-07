@@ -15,18 +15,30 @@ class MainActivity : ComponentActivity() {
             MaterialTheme {
                 // ◀ CAMBIA AQUÍ para probar cada paso:
                 //EjercicioBasicoTextField()
+                //Paso01_TextFieldMpScreen()
                 //EjercicioTrapecio()
                 //EjercicioDescuento()
                 //EjercicioBasicoTextFieldConteo()
                 //EjercicioBasicoTextFieldConteoConBoton()
                 // Paso01_TextFieldScreen()
                 //Paso02_CardScreen()
+                //Paso02_CardMpScreen()
                 //EjercicioBasicoLazyColumn()
                 //Paso03_LazyColumnScreen()
+                //Paso03_LazyColumnMpScreen()
                 //EjercicioBasicoScaffold()
                 //Paso04_ScaffoldScreen()
+                //Paso04_ScaffoldMpScreen()
+                //Paso05_NavBarMpScreen()
                 //Paso05_NavBarScreen()
-                Paso06_DialogosScreen()   // ← paso activo
+                //Paso06_DialogosScreen()   // ← paso activo
+                //Paso06_DialogosMpScreen()
+                //EjercicioTrapecioMp()
+                //EjercicioBasicoTextFieldConteoMp()
+                //EjercicioBasicoTextFieldMp()
+                //EjercicioBasicoScaffoldMp()
+                //EjercicioBasicoLazyColumnMp()
+                EjercicioBasicoTextFieldConteoConBotonMp()
             }
         }
     }
