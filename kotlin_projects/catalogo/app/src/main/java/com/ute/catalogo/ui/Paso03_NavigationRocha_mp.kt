@@ -126,19 +126,13 @@ fun Paso03_NavigationRochaMpScreen() {
                 )
             }
 
-            // ── Ruta: detalle — recibe 'id' como argumento ─────────────────
+            /// Reemplaza DetalleProductoSimple(...) por:
             composable(
-                route     = RutaAdmision.Detalle.path,
-                arguments = listOf(
-                    navArgument("id") { type = NavType.IntType }
-                )
-            ) { entrada ->
-                // Extraemos el argumento del back stack
-                val id = entrada.arguments?.getInt("id") ?: return@composable
-                DetalleCarreraSimple(
-                    carreraId = id,
-                    onVolver  = { navController.popBackStack() }
-                )
+                route     = Ruta.Detalle.path,
+                arguments = listOf(navArgument("id") { type = NavType.IntType })
+            ) {
+                // Navigation pasa el SavedStateHandle automáticamente al DetalleViewModel
+                PantallaDetalle(onVolver = { navController.popBackStack() })
             }
             // ── Ruta: perfil ───────────────────────────────────────────────
             composable(RutaAdmision.Perfil.path) {

@@ -15,7 +15,7 @@ class MainActivity : ComponentActivity() {
                 // ◀ CAMBIA AQUÍ para probar cada paso:
                 //Paso01_ViewModelScreen()
                 //Paso02_UiStateScreen()
-                //Paso03_NavigationScreen()
+                Paso03_NavigationRochaScreen()
                 // Paso04_DetalleScreen()  ← solo para preview, la nav lo llama
                 // Paso05_RetrofitScreen()
                 //Paso06_CompletoScreen()   // ← paso activo
@@ -23,7 +23,7 @@ class MainActivity : ComponentActivity() {
 //                Paso02_UiStateMpScreen()
                 //Paso03_NavigationRochaMpScreen()
                 //PantallaAreas()
-                PantallaPerfilAspirante()
+                //PantallaPerfilAspirante()
 
 
             }

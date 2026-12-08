@@ -1,17 +1,26 @@
 package com.ute.techdash
 
+import android.net.Uri
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.ute.techdash.ui.permisos.PantallaConPermiso
+import com.ute.techdash.ui.permisos.PantallaPermisos
+import com.ute.techdash.ui.permisos.SolicitarPermisosMultiples
 import com.ute.techdash.ui.theme.TechdashTheme
+import com.ute.techdash.ui.multimedia.PantallaCamara
+import com.ute.techdash.ui.multimedia.SelectorGaleria
+import com.ute.techdash.ui.multimedia.VisorImagen
+
+
+import androidx.compose.runtime.getValue
+
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -19,29 +28,21 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             TechdashTheme {
-                Scaffold( modifier = Modifier.fillMaxSize() ) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
+                //PantallaConPermiso()
+                //SolicitarPermisosMultiples()
+                /*PantallaPermisos (
+                    onTodosConcedidos = { /* en páginas siguientes aquí irá navController.navigate("dashboard") */ }
+                )*/
+                /*PantallaCamara(
+                    onFotoTomada = { uri -> Log.d("TechDash", "Foto guardada: $uri") },
+                    onCerrar     = {}
+                )*/
+                var uriActual by remember { mutableStateOf<Uri?>(null) }
+                Column {
+                    SelectorGaleria(onImagenSeleccionada = { uriActual = it })
+                    uriActual?.let { VisorImagen(uri = it) }
                 }
             }
         }
-    }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    TechdashTheme {
-        Greeting("Android")
     }
 }
