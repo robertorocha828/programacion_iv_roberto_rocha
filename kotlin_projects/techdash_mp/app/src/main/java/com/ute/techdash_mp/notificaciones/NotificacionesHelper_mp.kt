@@ -1,0 +1,150 @@
+package com.ute.techdash_mp.notificaciones
+
+import android.annotation.SuppressLint
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+
+@SuppressLint("MissingPermission")
+object NotificacionesHelper {
+
+    fun simple(
+        context: Context,
+        id: Int,
+        titulo: String,
+        mensaje: String,
+        canal: String = CanalNotificacion.GENERAL
+    ) {
+        val notif = NotificationCompat.Builder(context, canal)
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentTitle(titulo)
+            .setContentText(mensaje)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setAutoCancel(true)
+            .build()
+
+        NotificationManagerCompat.from(context).notify(id, notif)
+    }
+
+    fun conAccion(
+        context: Context,
+        id: Int,
+        titulo: String,
+        mensaje: String,
+        textoAccion: String,
+        intentAccion: Intent
+    ) {
+        val pendingIntent = PendingIntent.getActivity(
+            context, id, intentAccion,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val notif = NotificationCompat.Builder(context, CanalNotificacion.GENERAL)
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentTitle(titulo)
+            .setContentText(mensaje)
+            .addAction(android.R.drawable.ic_menu_send, textoAccion, pendingIntent)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setAutoCancel(true)
+            .build()
+
+        NotificationManagerCompat.from(context).notify(id, notif)
+    }
+
+    fun expandible(
+        context: Context,
+        id: Int,
+        titulo: String,
+        resumen: String,
+        textoLargo: String
+    ) {
+        val notif = NotificationCompat.Builder(context, CanalNotificacion.GENERAL)
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentTitle(titulo)
+            .setContentText(resumen)
+            .setStyle(
+                NotificationCompat.BigTextStyle()
+                    .bigText(textoLargo)
+                    .setBigContentTitle(titulo)
+                    .setSummaryText(resumen)
+            )
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setAutoCancel(true)
+            .build()
+
+        NotificationManagerCompat.from(context).notify(id, notif)
+    }
+
+    fun conProgreso(
+        context: Context,
+        id: Int,
+        titulo: String,
+        progreso: Int,
+        completa: Boolean = false
+    ) {
+        val notif = NotificationCompat.Builder(context, CanalNotificacion.DESCARGAS)
+            .setSmallIcon(android.R.drawable.stat_sys_download_done)
+            .setContentTitle(titulo)
+            .setContentText(if (completa) "Completado" else "$progreso%")
+            .setProgress(100, progreso, false)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setOngoing(!completa)
+            .setAutoCancel(completa)
+            .build()
+
+        NotificationManagerCompat.from(context).notify(id, notif)
+    }
+
+    fun conBotones(
+        context: Context,
+        id: Int,
+        titulo: String,
+        mensaje: String,
+        tareaId: Int
+    ) {
+        val intentCompletar = Intent(context, AccionesNotificacionReceiver::class.java).apply {
+            action = "COMPLETAR_TAREA"
+            putExtra("tarea_id", tareaId)
+            putExtra("notif_id", id)
+        }
+        val intentEliminar = Intent(context, AccionesNotificacionReceiver::class.java).apply {
+            action = "ELIMINAR_TAREA"
+            putExtra("tarea_id", tareaId)
+            putExtra("notif_id", id)
+        }
+
+        fun pendingBroadcast(intent: Intent, reqCode: Int) =
+            PendingIntent.getBroadcast(
+                context, reqCode, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+
+        val notif = NotificationCompat.Builder(context, CanalNotificacion.RECORDATORIOS)
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentTitle(titulo)
+            .setContentText(mensaje)
+            .addAction(
+                android.R.drawable.ic_menu_send, "Completar",
+                pendingBroadcast(intentCompletar, tareaId * 10)
+            )
+            .addAction(
+                android.R.drawable.ic_menu_delete, "Eliminar",
+                pendingBroadcast(intentEliminar, tareaId * 10 + 1)
+            )
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setAutoCancel(true)
+            .build()
+
+        NotificationManagerCompat.from(context).notify(id, notif)
+    }
+
+    fun cancelar(context: Context, id: Int) {
+        NotificationManagerCompat.from(context).cancel(id)
+    }
+
+    fun cancelarTodas(context: Context) {
+        NotificationManagerCompat.from(context).cancelAll()
+    }
+}

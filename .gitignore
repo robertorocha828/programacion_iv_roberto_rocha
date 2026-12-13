@@ -117,3 +117,6 @@ build/
 # Símbolos de crashlytics y otros
 *.crashlyticsreact_native/router-app.zip
 kotlin_projects/techdash/app/google-services.json
+
+**/google-services.json
+*.zip
