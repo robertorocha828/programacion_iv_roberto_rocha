@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
+    id("com.google.gms.google-services")
 }
 
 android {
@@ -93,6 +94,20 @@ dependencies {
     implementation("androidx.room:room-runtime:$roomVersion")
     implementation("androidx.room:room-ktx:$roomVersion")
     ksp("androidx.room:room-compiler:$roomVersion")           // ← usa ksp(), no kapt()
+    implementation("androidx.core:core-ktx:1.13.1")
+
+    implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
+    implementation("com.google.firebase:firebase-messaging-ktx")
+    implementation("com.google.firebase:firebase-analytics-ktx")  // opcional
+
+    val media3 = "1.6.0"
+    implementation("androidx.media3:media3-exoplayer:$media3")
+    implementation("androidx.media3:media3-exoplayer-hls:$media3")   // streaming HLS
+    implementation("androidx.media3:media3-exoplayer-dash:$media3")  // streaming DASH
+    implementation("androidx.media3:media3-session:$media3")         // MediaSession
+    implementation("androidx.media3:media3-ui:$media3")              // controles XML
+    implementation("androidx.media3:media3-ui-compose:$media3")      // controles Compose
+    implementation("androidx.media3:media3-datasource-okhttp:$media3") // red con OkHttp
 
 
 

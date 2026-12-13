@@ -37,11 +37,13 @@ import com.ute.techdash.ui.hardware.PantallaMenu
 
 
 import com.ute.techdash.ui.TechDashNavGraph
+import crearCanalesNotificacion
 
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        crearCanalesNotificacion(this)
         enableEdgeToEdge()
         setContent {
             TechdashTheme {
@@ -76,7 +78,13 @@ class MainActivity : ComponentActivity() {
                     composable("sensores")  { PantallaSensores() }
                     composable("dashboard") { DashboardHardware() }
                 }*/
-                TechDashNavGraph()
+                //TechDashNavGraph()
+                val contexto = LocalContext.current
+                val repositorioRed = remember { ConectividadRepository(contexto) }
+                Column {
+                    BannerConectividad(repositorioRed)
+                    TechDashNavGraph()
+                }
             }
         }
     }
