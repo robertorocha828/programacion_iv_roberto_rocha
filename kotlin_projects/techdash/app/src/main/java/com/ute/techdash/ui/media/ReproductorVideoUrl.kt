@@ -1,5 +1,8 @@
 package com.ute.techdash.ui.mediapackage
 
+import android.content.ContentResolver
+import android.net.Uri
+import androidx.annotation.RawRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -35,6 +38,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -49,19 +53,55 @@ import androidx.media3.ui.compose.SURFACE_TYPE_SURFACE_VIEW
 @Composable
 fun ReproductorVideoUrl(
     url:      String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    titulo:   String = "Video en streaming",
+) {
+    val uri = remember(url) { url.toUri() }
+    ReproductorVideoUrl(
+        uri      = uri,
+        modifier = modifier,
+        titulo   = titulo,
+    )
+}
+
+@Composable
+fun ReproductorVideoUrl(
+    @RawRes rawResId: Int,
+    modifier: Modifier = Modifier,
+    titulo:   String = "Video local",
+) {
+    val context = LocalContext.current
+    val uri = remember(context, rawResId) {
+        Uri.Builder()
+            .scheme(ContentResolver.SCHEME_ANDROID_RESOURCE)
+            .authority(context.packageName)
+            .path(rawResId.toString())
+            .build()
+    }
+    ReproductorVideoUrl(
+        uri      = uri,
+        modifier = modifier,
+        titulo   = titulo,
+    )
+}
+
+@Composable
+fun ReproductorVideoUrl(
+    uri:      Uri,
+    modifier: Modifier = Modifier,
+    titulo:   String = "Video",
 ) {
     val context        = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
 
-    // El reproductor se recrea si cambia la URL
-    val reproductor = remember(url) {
+    // El reproductor se recrea si cambia la URI
+    val reproductor = remember(uri) {
         ExoPlayer.Builder(context).build().apply {
             val item = MediaItem.Builder()
-                .setUri(url)
+                .setUri(uri)
                 .setMediaMetadata(
                     MediaMetadata.Builder()
-                        .setTitle("Video en streaming")
+                        .setTitle(titulo)
                         .build()
                 )
                 .build()
@@ -71,8 +111,8 @@ fun ReproductorVideoUrl(
         }
     }
 
-    // Pausar/reanudar con el ciclo de vida
-    DisposableEffect(lifecycleOwner) {
+    // Pausar/reanudar con el ciclo de vida y liberar al salir o cambiar de fuente
+    DisposableEffect(lifecycleOwner, reproductor) {
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
                 Lifecycle.Event.ON_RESUME -> reproductor.play()
@@ -99,10 +139,11 @@ fun ReproductorVideoUrl(
 
 @Composable
 fun ControlesReproductor(reproductor: Player) {
-    var reproduciendo by remember { mutableStateOf(reproductor.isPlaying) }
-    var progreso      by remember { mutableFloatStateOf(0f) }
-    var buffering     by remember { mutableStateOf(false) }
-    var duracion      by remember { mutableLongStateOf(0L) }
+    var reproduciendo by remember(reproductor) { mutableStateOf(reproductor.isPlaying) }
+    var progreso      by remember(reproductor) { mutableFloatStateOf(0f) }
+    var buffering     by remember(reproductor) { mutableStateOf(false) }
+    var duracion      by remember(reproductor) { mutableLongStateOf(0L) }
+    var silenciado    by remember(reproductor) { mutableStateOf(reproductor.volume == 0f) }
     var visible       by remember { mutableStateOf(true) }
 
     // Ocultar controles automáticamente tras 3 segundos de inactividad
@@ -174,7 +215,9 @@ fun ControlesReproductor(reproductor: Player) {
                 Slider(
                     value         = progreso,
                     onValueChange = { valor ->
-                        reproductor.seekTo((valor * duracion).toLong())
+                        if (duracion > 0L) {
+                            reproductor.seekTo((valor * duracion).toLong())
+                        }
                     },
                     colors   = SliderDefaults.colors(
                         thumbColor       = Color.White,
@@ -238,10 +281,11 @@ fun ControlesReproductor(reproductor: Player) {
 
                     // Silenciar
                     IconButton(onClick = {
-                        reproductor.volume = if (reproductor.volume > 0f) 0f else 1f
+                        silenciado = !silenciado
+                        reproductor.volume = if (silenciado) 0f else 1f
                     }) {
                         Icon(
-                            if (reproductor.volume > 0f) Icons.Default.VolumeUp
+                            if (!silenciado) Icons.Default.VolumeUp
                             else Icons.Default.VolumeOff,
                             null, tint = Color.White
                         )

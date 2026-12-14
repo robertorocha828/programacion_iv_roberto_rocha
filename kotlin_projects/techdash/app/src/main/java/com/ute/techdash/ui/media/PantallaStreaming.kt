@@ -1,4 +1,5 @@
 package com.ute.techdash.ui.media
+import com.ute.techdash.R
 import com.ute.techdash.ui.mediapackage.ReproductorVideoUrl
 
 import androidx.compose.foundation.layout.Arrangement
@@ -92,9 +93,10 @@ fun PantallaStreaming() {
             when (modo) {
                 "video" -> {
                     Column(modifier = Modifier.fillMaxSize()) {
-                        // Reproductor de video
+                        // Reproductor de video desde res/raw
                         ReproductorVideoUrl(
-                            url      = MediaEjemplos.VIDEO_MP4,
+                            rawResId = R.raw.t,
+                            titulo   = "Video local (res/raw/t.mp4)",
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .aspectRatio(16f / 9f)
@@ -104,16 +106,16 @@ fun PantallaStreaming() {
 
                         // Información del video
                         Column(Modifier.padding(16.dp)) {
-                            Text("Big Buck Bunny",
+                            Text("Video Local (t.mp4)",
                                 style      = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold)
-                            Text("Pelicula animada de código abierto · Blender Foundation",
+                            Text("Recurso empaquetado en res/raw/t.mp4",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Spacer(Modifier.height(8.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                AssistChip(onClick = {}, label = { Text("HD") })
-                                AssistChip(onClick = {}, label = { Text("Open Source") })
+                                AssistChip(onClick = {}, label = { Text("Local") })
+                                AssistChip(onClick = {}, label = { Text("res/raw") })
                             }
                         }
                     }
@@ -127,8 +129,8 @@ fun PantallaStreaming() {
                     ) {
                         ReproductorAudio(
                             playlist = playlistAudio,
-                            modifier = TODO(),
-                            seekToMediaItem = TODO(),
+                            modifier = Modifier.fillMaxWidth(),
+                            seekToMediaItem = { index -> seekToDefaultPosition(index) },
                         )
                     }
                 }
