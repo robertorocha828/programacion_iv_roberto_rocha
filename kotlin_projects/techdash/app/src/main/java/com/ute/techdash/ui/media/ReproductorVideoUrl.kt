@@ -2,6 +2,7 @@ package com.ute.techdash.ui.mediapackage
 
 import android.content.ContentResolver
 import android.net.Uri
+import androidx.annotation.OptIn
 import androidx.annotation.RawRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -44,10 +45,14 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
 import androidx.media3.ui.compose.PlayerSurface
-import androidx.media3.ui.compose.SURFACE_TYPE_SURFACE_VIEW
+import androidx.media3.ui.compose.SURFACE_TYPE_TEXTURE_VIEW
 
 // 📁 Nuevo archivo → ui/media/ReproductorVideoUrl.kt
 @Composable
@@ -85,6 +90,7 @@ fun ReproductorVideoUrl(
     )
 }
 
+@OptIn(UnstableApi::class)
 @Composable
 fun ReproductorVideoUrl(
     uri:      Uri,
@@ -93,10 +99,22 @@ fun ReproductorVideoUrl(
 ) {
     val context        = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
+    var usarDecoderSoftware by remember(uri) { mutableStateOf(false) }
+    var mensajeError        by remember(uri) { mutableStateOf<String?>(null) }
 
-    // El reproductor se recrea si cambia la URI
-    val reproductor = remember(uri) {
-        ExoPlayer.Builder(context).build().apply {
+    // El reproductor se recrea si cambia la URI o si se activa el fallback por software
+    val reproductor = remember(uri, usarDecoderSoftware) {
+        val renderersFactory = DefaultRenderersFactory(context).apply {
+            setEnableDecoderFallback(true)
+            if (usarDecoderSoftware) {
+                setMediaCodecSelector { mimeType, requiresSecureDecoder, requiresTunnelingDecoder ->
+                    MediaCodecSelector.DEFAULT
+                        .getDecoderInfos(mimeType, requiresSecureDecoder, requiresTunnelingDecoder)
+                        .sortedBy { if (it.softwareOnly) 0 else 1 }
+                }
+            }
+        }
+        ExoPlayer.Builder(context, renderersFactory).build().apply {
             val item = MediaItem.Builder()
                 .setUri(uri)
                 .setMediaMetadata(
@@ -113,6 +131,15 @@ fun ReproductorVideoUrl(
 
     // Pausar/reanudar con el ciclo de vida y liberar al salir o cambiar de fuente
     DisposableEffect(lifecycleOwner, reproductor) {
+        val errorListener = object : Player.Listener {
+            override fun onPlayerError(error: PlaybackException) {
+                if (!usarDecoderSoftware) {
+                    usarDecoderSoftware = true
+                } else {
+                    mensajeError = error.localizedMessage ?: "Error al reproducir el video"
+                }
+            }
+        }
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
                 Lifecycle.Event.ON_RESUME -> reproductor.play()
@@ -120,20 +147,34 @@ fun ReproductorVideoUrl(
                 else -> {}
             }
         }
+        reproductor.addListener(errorListener)
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
+            reproductor.removeListener(errorListener)
             lifecycleOwner.lifecycle.removeObserver(observer)
             reproductor.release()
         }
     }
 
     Box(modifier = modifier.background(Color.Black)) {
-        PlayerSurface(
-            player      = reproductor,
-            surfaceType = SURFACE_TYPE_SURFACE_VIEW,
-            modifier    = Modifier.fillMaxSize()
-        )
+        key(reproductor) {
+            PlayerSurface(
+                player      = reproductor,
+                surfaceType = SURFACE_TYPE_TEXTURE_VIEW,
+                modifier    = Modifier.fillMaxSize()
+            )
+        }
         ControlesReproductor(reproductor = reproductor)
+        mensajeError?.let { msg ->
+            Text(
+                text     = msg,
+                color    = Color.White,
+                style    = MaterialTheme.typography.bodySmall,
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .padding(16.dp)
+            )
+        }
     }
 }
 

@@ -25,7 +25,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import R.theme.Accent
 import com.rocha.shopapp.theme.Accent
 import com.rocha.shopapp.theme.Background
 import com.rocha.shopapp.theme.Border

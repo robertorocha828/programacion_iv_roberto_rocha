@@ -106,7 +106,7 @@ fun PantallaStreaming() {
 
                         // Información del video
                         Column(Modifier.padding(16.dp)) {
-                            Text("Video Local (t.mp4)",
+                            Text("Big Buck bunny",
                                 style      = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold)
                             Text("Recurso empaquetado en res/raw/t.mp4",
