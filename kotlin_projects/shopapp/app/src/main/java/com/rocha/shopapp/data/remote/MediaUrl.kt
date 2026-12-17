@@ -1,5 +1,7 @@
 package com.rocha.shopapp.data.remote
 
+import com.rocha.shopapp.BuildConfig
+
 
 /**
  * Convierte la ruta relativa que ShopAPI devuelve en `image_url` / `avatar_url`
