@@ -1,2 +1,50 @@
 package com.rocha.shopapp_mp.data.repository
 
+import com.rocha.shopapp_mp.data.remote.api.CategoryApi
+import com.rocha.shopapp_mp.data.remote.dto.toDomain
+import com.rocha.shopapp_mp.data.remote.dto.toRequest
+import com.rocha.shopapp_mp.domain.model.Category
+import com.rocha.shopapp_mp.domain.model.CategoryPayload
+import com.rocha.shopapp_mp.domain.repository.CategoryRepository
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.rocha.shopapp_mp.data.remote.parseApiError
+
+@Singleton
+class CategoryRepositoryImpl @Inject constructor(
+    private val api: CategoryApi,
+) : CategoryRepository {
+
+    override suspend fun getCategories(): Result<List<Category>> = runCatching {
+        val response = api.getCategories()
+        if (response.isSuccessful) {
+            response.body()!!.results.map { it.toDomain() }
+        } else {
+            throw parseApiError(response.code(), response.errorBody())
+        }
+    }
+
+    override suspend fun getCategory(id: Int): Result<Category> = runCatching {
+        val response = api.getCategory(id)
+        if (response.isSuccessful) response.body()!!.toDomain()
+        else throw parseApiError(response.code(), response.errorBody())
+    }
+
+    override suspend fun createCategory(payload: CategoryPayload): Result<Category> = runCatching {
+        val response = api.createCategory(payload.toRequest())
+        if (response.isSuccessful) response.body()!!.toDomain()
+        else throw parseApiError(response.code(), response.errorBody())
+    }
+
+    override suspend fun updateCategory(id: Int, payload: CategoryPayload): Result<Category> =
+        runCatching {
+            val response = api.updateCategory(id, payload.toRequest())
+            if (response.isSuccessful) response.body()!!.toDomain()
+            else throw parseApiError(response.code(), response.errorBody())
+        }
+
+    override suspend fun deleteCategory(id: Int): Result<Unit> = runCatching {
+        val response = api.deleteCategory(id)
+        if (!response.isSuccessful) throw parseApiError(response.code(), response.errorBody())
+    }
+}
