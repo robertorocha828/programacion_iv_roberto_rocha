@@ -37,7 +37,7 @@ fun VerificationScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                text = "Admisiones UTE",
+                text = "Admisiones Centros Educativos",
                 fontSize = 40.sp,
                 fontWeight = FontWeight.Bold,
                 color = Accent,
@@ -51,7 +51,7 @@ fun VerificationScreen(
             )
 
             Text(
-                text = "Roberto Rocha · Universidad Tecnológica Equinoccial",
+                text = "Roberto Rocha · Admisiones",
                 style = MaterialTheme.typography.bodySmall,
                 color = TextFaint,
                 modifier = Modifier.padding(bottom = 32.dp),
