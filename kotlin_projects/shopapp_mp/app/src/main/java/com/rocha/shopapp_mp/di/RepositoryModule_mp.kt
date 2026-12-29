@@ -1,6 +1,8 @@
 package com.rocha.shopapp_mp.di
 
+import com.rocha.shopapp_mp.data.repository.AuthRepositoryImpl
 import com.rocha.shopapp_mp.data.repository.CategoryRepositoryImpl
+import com.rocha.shopapp_mp.domain.repository.AuthRepository
 import com.rocha.shopapp_mp.domain.repository.CategoryRepository
 import dagger.Binds
 import dagger.Module
@@ -13,8 +15,8 @@ import javax.inject.Singleton
 abstract class RepositoryModule {
 
     @Binds @Singleton
-    abstract fun bindCategoryRepository(
-        impl: CategoryRepositoryImpl,
-    ): CategoryRepository
+    abstract fun bindAuthRepository(impl: AuthRepositoryImpl): AuthRepository
 
+    @Binds @Singleton
+    abstract fun bindCategoryRepository(impl: CategoryRepositoryImpl): CategoryRepository
 }
