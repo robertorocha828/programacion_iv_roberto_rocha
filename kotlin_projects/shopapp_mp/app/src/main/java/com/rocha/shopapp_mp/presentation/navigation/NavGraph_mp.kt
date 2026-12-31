@@ -6,10 +6,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -21,8 +18,10 @@ import androidx.navigation.navArgument
 import com.rocha.shopapp_mp.presentation.components.LoadingScreen
 import com.rocha.shopapp_mp.presentation.ui.auth.LoginScreen
 import com.rocha.shopapp_mp.presentation.ui.auth.RegisterScreen
+import com.rocha.shopapp_mp.presentation.ui.uipublic.cart.CartBottomSheet
 import com.rocha.shopapp_mp.presentation.ui.uipublic.catalog.CatalogScreen
 import com.rocha.shopapp_mp.presentation.ui.uipublic.home.HomeScreen
+import com.rocha.shopapp_mp.presentation.ui.uipublic.product.ProductDetailScreen
 import com.rocha.shopapp_mp.presentation.viewmodel.AuthViewModel
 import com.rocha.shopapp_mp.presentation.viewmodel.CartViewModel
 import com.rocha.shopapp_mp.theme.Surface
@@ -35,7 +34,7 @@ fun NavGraph(
     val isCheckingSession by authViewModel.isCheckingSession.collectAsState()
 
     if (isCheckingSession) {
-        LoadingScreen("Iniciando Admisiones...")
+        LoadingScreen("Iniciando Admisiones UTE...")
         return
     }
 
@@ -56,6 +55,11 @@ private fun NavGraphContent(
     val isAuthenticated by authViewModel.isAuthenticated.collectAsState()
     val isStaff         by authViewModel.isStaff.collectAsState()
     val cartCount       by cartViewModel.totalItems.collectAsState()
+
+    // La selección de carreras se muestra en un BottomSheet (ya no es una ruta)
+    var showCart by remember { mutableStateOf(false) }
+    // Id de la matrícula recién confirmada (se usará para mostrarla en el M6)
+    var confirmedOrderId by remember { mutableStateOf<Int?>(null) }
 
     // startDestination se fija UNA SOLA VEZ según el estado inicial de la sesión.
     // Si cambiara dinámicamente, NavHost recrearía el grafo y causaría el parpadeo.
@@ -94,11 +98,28 @@ private fun NavGraphContent(
                 BottomNavBar(
                     navController = navController,
                     cartCount     = cartCount,
-                    onCartClick   = { navController.navigate(Screen.Cart.route) },
+                    onCartClick   = { showCart = true },   // ya no navega: abre el BottomSheet
                 )
             }
         },
     ) { innerPadding ->
+
+        // ── BottomSheet de la selección de carreras ────────────
+        if (showCart) {
+            CartBottomSheet(
+                cartViewModel   = cartViewModel,
+                isAuthenticated = isAuthenticated,
+                onDismiss       = { showCart = false },
+                onLoginRequired = {
+                    showCart = false
+                    navController.navigate(Screen.Login.route)
+                },
+                onOrderSuccess  = { orderId ->
+                    confirmedOrderId = orderId
+                    showCart         = false
+                },
+            )
+        }
 
         NavHost(
             navController    = navController,
@@ -153,15 +174,12 @@ private fun NavGraphContent(
             composable(
                 route     = "product/{id}",
                 arguments = listOf(navArgument("id") { type = NavType.IntType }),
-            ) {
-                LoadingScreen("Detalle de carrera — M5")
-            }
-
-            // ── SELECCIÓN DE CARRERAS (CARRITO) ────
-            composable(Screen.Cart.route) {
-                ScreenWithLogout(
-                    title    = "Selección de carreras — M5",
-                    onLogout = { authViewModel.logout() },
+            ) { backStackEntry ->
+                val id = backStackEntry.arguments?.getInt("id") ?: return@composable
+                ProductDetailScreen(
+                    productId     = id,
+                    onBack        = { navController.popBackStack() },
+                    cartViewModel = cartViewModel,
                 )
             }
 
@@ -185,10 +203,19 @@ private fun NavGraphContent(
 
             // ── ADMIN ──────────────────────────────
             composable(Screen.AdminDashboard.route) {
-                ScreenWithLogout(
-                    title    = "Panel de admisiones — M7",
-                    onLogout = { authViewModel.logout() },
-                )
+                // Guard: alguien con sesión pero sin rol de personal vuelve al inicio.
+                // Va en un efecto (no se navega durante la composición).
+                LaunchedEffect(isAuthenticated, isStaff) {
+                    if (isAuthenticated && !isStaff) {
+                        navController.navigate(Screen.Home.route) { popUpTo(0) }
+                    }
+                }
+                if (isStaff) {
+                    ScreenWithLogout(
+                        title    = "Panel de admisiones — M7",
+                        onLogout = { authViewModel.logout() },
+                    )
+                }
             }
         }
     }
