@@ -26,7 +26,7 @@ interface OrderApi {
     @POST("orders/")
     suspend fun createOrder(): Response<OrderDto>
 
-    @POST("orders/{id}/items/")
+    @POST("orders/{id}/add-item/")
     suspend fun addItem(
         @Path("id") orderId: Int,
         @Body body: AddItemRequestDto,

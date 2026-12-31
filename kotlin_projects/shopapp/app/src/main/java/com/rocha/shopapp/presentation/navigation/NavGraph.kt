@@ -1,10 +1,11 @@
-// presentation/navigation/NavGraph.kt
 package com.rocha.shopapp.presentation.navigation
-
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -12,11 +13,15 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.*
 import androidx.navigation.navArgument
+import com.rocha.shopapp.R
 import com.rocha.shopapp.presentation.components.LoadingScreen
 import com.rocha.shopapp.presentation.ui.auth.LoginScreen
 import com.rocha.shopapp.presentation.ui.auth.RegisterScreen
@@ -24,10 +29,13 @@ import com.rocha.shopapp.presentation.ui.uipublic.catalog.CatalogScreen
 import com.rocha.shopapp.presentation.ui.uipublic.home.HomeScreen
 import com.rocha.shopapp.presentation.ui.uipublic.product.ProductDetailScreen
 import com.rocha.shopapp.presentation.ui.uipublic.cart.CartBottomSheet
+import com.rocha.shopapp.presentation.ui.client.orders.OrdersScreen
+import com.rocha.shopapp.presentation.ui.client.orders.OrderDetailScreen
+import com.rocha.shopapp.presentation.ui.client.profile.ProfileScreen
 import com.rocha.shopapp.presentation.viewmodel.AuthViewModel
 import com.rocha.shopapp.presentation.viewmodel.CartViewModel
 import com.rocha.shopapp.theme.Surface
-
+import com.rocha.shopapp.theme.TextPrimary
 
 @Composable
 fun NavGraph(
@@ -40,16 +48,13 @@ fun NavGraph(
     val isStaff           by authViewModel.isStaff.collectAsState()
     val cartCount         by cartViewModel.totalItems.collectAsState()
 
-
     var showCart by remember { mutableStateOf(false) }
     var confirmedOrderId by remember { mutableStateOf<Int?>(null) }
-
 
     if (isCheckingSession) {
         LoadingScreen("Iniciando ShopApp...")
         return
     }
-
 
     val startDestination = when {
         !isAuthenticated -> Screen.Login.route
@@ -57,10 +62,8 @@ fun NavGraph(
         else             -> Screen.Home.route
     }
 
-
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute      = navBackStackEntry?.destination?.route
-
 
     val showBottomBar = currentRoute in listOf(
         Screen.Home.route,
@@ -69,22 +72,30 @@ fun NavGraph(
         Screen.Profile.route,
     )
 
-
     Scaffold(
         containerColor = Surface,
+        topBar = {
+            Text(
+                text       = stringResource(R.string.app_name),
+                color      = TextPrimary,
+                style      = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                textAlign  = TextAlign.Center,
+                modifier   = Modifier.fillMaxWidth().statusBarsPadding().padding(8.dp),
+            )
+        },
         bottomBar = {
             if (showBottomBar) {
                 BottomNavBar(
                     navController = navController,
                     cartCount     = cartCount,
-                    onCartClick   = { showCart = true },
+                    onCartClick   = { showCart = true }, // 🔥 clave
                 )
             }
         },
     ) { innerPadding ->
 
-
-        // ── BottomSheet del carrito ───────────────────────────
+        // 🔥 BottomSheet del carrito
         if (showCart) {
             CartBottomSheet(
                 cartViewModel   = cartViewModel,
@@ -101,13 +112,11 @@ fun NavGraph(
             )
         }
 
-
         NavHost(
             navController    = navController,
             startDestination = startDestination,
-            modifier         = Modifier.padding(innerPadding),
+            modifier         = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding),
         ) {
-
 
             // ── LOGIN ───────────────────────────────
             composable(Screen.Login.route) {
@@ -123,7 +132,6 @@ fun NavGraph(
                 )
             }
 
-
             // ── REGISTER ────────────────────────────
             composable(Screen.Register.route) {
                 RegisterScreen(
@@ -138,7 +146,6 @@ fun NavGraph(
                 )
             }
 
-
             // ── HOME ───────────────────────────────
             composable(Screen.Home.route) {
                 HomeScreen(
@@ -147,14 +154,12 @@ fun NavGraph(
                 )
             }
 
-
             // ── CATALOGO ───────────────────────────
             composable(Screen.Catalog.route) {
                 CatalogScreen(
                     onProductClick = { id -> navController.navigate("product/$id") },
                 )
             }
-
 
             // ── DETALLE PRODUCTO ───────────────────
             composable(
@@ -169,48 +174,48 @@ fun NavGraph(
                 )
             }
 
-
             // ── PEDIDOS ────────────────────────────
             composable(Screen.Orders.route) {
                 if (!isAuthenticated) {
-                    navController.navigate(Screen.Login.route) {
-                        popUpTo(Screen.Home.route)
+                    LaunchedEffect(Unit) {
+                        navController.navigate(Screen.Login.route) { popUpTo(Screen.Home.route) }
                     }
                 } else {
-                    ScreenWithLogout(
-                        title = "Mis pedidos — M6",
-                        onLogout = {
-                            authViewModel.logout()
-                            navController.navigate(Screen.Login.route) {
-                                popUpTo(0) { inclusive = true }
-                            }
-                        }
+                    OrdersScreen(
+                        onOrderClick = { id -> navController.navigate("orders/$id") },
                     )
                 }
             }
 
+            // ── DETALLE PEDIDO ─────────────────────
+            composable(
+                route     = Screen.OrderDetail().route,
+                arguments = listOf(navArgument("id") { type = NavType.IntType }),
+            ) { backStackEntry ->
+                val id = backStackEntry.arguments?.getInt("id") ?: return@composable
+                OrderDetailScreen(
+                    orderId = id,
+                    onBack  = { navController.popBackStack() },
+                )
+            }
 
             // ── PERFIL ─────────────────────────────
             composable(Screen.Profile.route) {
                 if (!isAuthenticated) {
-                    navController.navigate(Screen.Login.route) {
-                        popUpTo(Screen.Home.route)
+                    LaunchedEffect(Unit) {
+                        navController.navigate(Screen.Login.route) { popUpTo(Screen.Home.route) }
                     }
                 } else {
-                    ScreenWithLogout(
-                        title = "Mi perfil — M6",
-                        onLogout = {
-                            authViewModel.logout()
+                    ProfileScreen(
+                        authViewModel = authViewModel,
+                        onLogout      = {
                             navController.navigate(Screen.Login.route) {
                                 popUpTo(0) { inclusive = true }
                             }
-                        }
-                    ) {
-                        LoadingScreen("Mi perfil — M6")
-                    }
+                        },
+                    )
                 }
             }
-
 
             // ── ADMIN ──────────────────────────────
             composable(Screen.AdminDashboard.route) {
@@ -220,7 +225,7 @@ fun NavGraph(
                     }
                 } else {
                     ScreenWithLogout(
-                        title = "Admin Dashboard — M8",
+                        title = "Admin Dashboard — M7",
                         onLogout = {
                             authViewModel.logout()
                             navController.navigate(Screen.Login.route) {
@@ -233,7 +238,6 @@ fun NavGraph(
         }
     }
 }
-
 
 @Composable
 fun ScreenWithLogout(
@@ -249,30 +253,22 @@ fun ScreenWithLogout(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
 
-
         content()
 
-
         Spacer(modifier = Modifier.height(16.dp))
-
 
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium,
         )
 
-
         Spacer(modifier = Modifier.height(24.dp))
-
 
         Button(onClick = onLogout) {
             Text("Cerrar sesión")
         }
     }
 }
-
-
-
 
 
 
