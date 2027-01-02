@@ -8,7 +8,6 @@ import com.rocha.shopapp.data.remote.dto.UpdateStatusRequestDto
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
-import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.Path
 import retrofit2.http.Query
@@ -35,7 +34,7 @@ interface OrderApi {
     @POST("orders/{id}/confirm/")
     suspend fun confirmOrder(@Path("id") orderId: Int): Response<OrderDto>
 
-    @PATCH("orders/{id}/status/")
+    @POST("orders/{id}/update-status/")
     suspend fun updateStatus(
         @Path("id") orderId: Int,
         @Body body: UpdateStatusRequestDto,
